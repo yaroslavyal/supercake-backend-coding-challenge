@@ -1,6 +1,6 @@
 # Supercake Backend Coding Challenge
 
-By: `<Name>` from `<Company>`
+By: Yaroslav Huhlia from Allio
 
 ## Instructions
 
