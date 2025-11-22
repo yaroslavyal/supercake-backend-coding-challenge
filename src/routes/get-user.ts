@@ -1,8 +1,9 @@
 import express from "express";
 import db from "../lib/db";
-import { User } from "../types";
+import { User, UserBalance } from "../types";
 import NotFoundError from "../errors/NotFoundError";
 import authenticate from "../lib/authenticate";
+import { toBalance } from "../lib/typeMapper";
 
 const routes = express();
 
@@ -30,7 +31,22 @@ routes.get(
       throw new NotFoundError("User");
     }
 
-    return res.status(200).json({ user });
+    const balance: UserBalance | undefined = await db
+      .query("SELECT * FROM balances WHERE user_id = $1", [user.id])
+      .then((result) =>
+        result.rows[0] ? toBalance(result.rows[0]) : undefined,
+      );
+
+    return res.status(200).json({
+      user: {
+        id: user.id,
+        name: user.name,
+        balance: {
+          tokensPurchased: balance?.tokensPurchased ?? 0,
+          tokensReceived: balance?.tokensReceived ?? 0,
+        },
+      },
+    });
   },
 );
 

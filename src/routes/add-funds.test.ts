@@ -14,7 +14,7 @@ describe("POST /users/@me/funds", () => {
     await expectAuthenticationFailed(request.post("/users/@me/funds"));
   });
 
-  it.only("responds with 200 { user }, including the user's updated balance", async () => {
+  it("responds with 200 { user }, including the user's updated balance", async () => {
     const user = await testData.user();
     const amount = 100;
     const idempotencyKey = "idempotency-key-1";

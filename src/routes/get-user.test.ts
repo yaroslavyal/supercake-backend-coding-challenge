@@ -17,7 +17,16 @@ describe("GET /users/:userId", () => {
     const response = await request.get(`/users/${user.id}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ user: { id: user.id, name: user.name } });
+    expect(response.body).toEqual({
+      user: {
+        id: user.id,
+        name: user.name,
+        balance: {
+          tokensPurchased: 0,
+          tokensReceived: 0,
+        },
+      },
+    });
   });
 
   it('responds with authenticated user when userId is "@me"', async () => {
@@ -28,10 +37,33 @@ describe("GET /users/:userId", () => {
       .set("Authorization", user.id);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ user: { id: user.id, name: user.name } });
+    expect(response.body).toEqual({
+      user: { id: user.id, name: user.name, balance: expect.any(Object) },
+    });
   });
 
-  it(
-    "includes the user's tokensReceived and tokensPurchased balances in the response",
-  );
+  it("includes the user's tokensReceived and tokensPurchased balances in the response", async () => {
+    const user = await testData.user();
+    const balance = await testData.balance({
+      userId: user.id,
+      tokensPurchased: 100,
+      tokensReceived: 50,
+    });
+
+    const response = await request
+      .get("/users/@me")
+      .set("Authorization", user.id);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      user: {
+        id: user.id,
+        name: user.name,
+        balance: {
+          tokensPurchased: balance.tokensPurchased,
+          tokensReceived: balance.tokensReceived,
+        },
+      },
+    });
+  });
 });
