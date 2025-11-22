@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
-import { User } from "../types";
+import { User, UserBalance } from "../types";
 import db from "../lib/db";
+import { toBalance } from "../lib/typeMapper";
 
 const testData = {
   async user(overrides: Partial<User> = {}) {
@@ -18,6 +19,25 @@ const testData = {
     ]);
 
     return user;
+  },
+  async balance(overrides: Partial<UserBalance> = {}) {
+    let userId = overrides.userId;
+
+    if (!userId) {
+      userId = (await testData.user()).id;
+    }
+
+    const tokensPurchased = overrides.tokensPurchased ?? 0;
+    const tokensReceived = overrides.tokensReceived ?? 0;
+
+    const balanceRec = await db
+      .query<UserBalance>(
+        "INSERT INTO balances (user_id, tokens_purchased, tokens_received) VALUES ($1, $2, $3) RETURNING *",
+        [userId, tokensPurchased, tokensReceived],
+      )
+      .then((result) => toBalance(result.rows[0]));
+
+    return balanceRec;
   },
 };
 
