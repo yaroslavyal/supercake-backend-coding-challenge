@@ -1,106 +1,102 @@
 import express from "express";
 import authenticate from "../lib/authenticate";
-import db from "../lib/db";
 import { Tip, User, UserBalance } from "../types";
 import { toBalance, toTip } from "../lib/typeMapper";
 import NotFoundError from "../errors/NotFoundError";
 import InsufficientFundsError from "../errors/InsufficientFundsError";
 import ValidationError from "../errors/ValidationError";
+import { transactional } from "../lib/transactional";
 
 const routes = express();
 
-routes.post("/users/:userId/tips", authenticate(), async (req, res) => {
-  try {
-    await db.query("BEGIN");
+routes.post(
+  "/users/:userId/tips",
+  authenticate(),
+  async (req, res) =>
+    await transactional(async (client) => {
+      const tokens: number = req.body.tokens;
+      const idempotencyKey: string = req.body.idempotencyKey;
+      const senderId: string = req.user.id;
+      const recipientId: string = req.params.userId;
 
-    const tokens: number = req.body.tokens;
-    const idempotencyKey: string = req.body.idempotencyKey;
-    const senderId: string = req.user.id;
-    const recipientId: string = req.params.userId;
+      if (senderId === recipientId) {
+        throw new ValidationError("Cannot send a tip to yourself");
+      }
 
-    if (senderId === recipientId) {
-      throw new ValidationError("Cannot send a tip to yourself");
-    }
+      const recipient = await client
+        .query<User>("SELECT * FROM users WHERE id = $1", [recipientId])
+        .then((result) => result.rows[0]);
 
-    const recipient = await db
-      .query<User>("SELECT * FROM users WHERE id = $1", [recipientId])
-      .then((result) => result.rows[0]);
+      if (!recipient) {
+        throw new NotFoundError("Recipient");
+      }
 
-    if (!recipient) {
-      throw new NotFoundError("Recipient");
-    }
+      const senderBalance = await client
+        .query<UserBalance>(
+          "SELECT * FROM balances WHERE user_id = $1 FOR UPDATE NOWAIT",
+          [senderId],
+        )
+        .then((result) =>
+          result.rows[0] ? toBalance(result.rows[0]) : undefined,
+        )
+        .catch((err) => {
+          console.log(err);
+          throw err;
+        });
 
-    const senderBalance = await db
-      .query<UserBalance>(
-        "SELECT * FROM balances WHERE user_id = $1 FOR UPDATE NOWAIT",
-        [senderId],
-      )
-      .then((result) =>
-        result.rows[0] ? toBalance(result.rows[0]) : undefined,
-      )
-      .catch((err) => {
-        console.log(err);
-        throw err;
+      if (!senderBalance || senderBalance.tokensPurchased < tokens) {
+        throw new InsufficientFundsError();
+      }
+
+      await client
+        .query<UserBalance>(
+          "UPDATE balances set tokens_purchased = tokens_purchased - $2 WHERE user_id = $1 RETURNING *",
+          [senderId, tokens],
+        )
+        .then((result) => toBalance(result.rows[0]));
+
+      const recipientBalance = await client
+        .query<UserBalance>(
+          "SELECT * FROM balances WHERE user_id = $1 FOR UPDATE NOWAIT",
+          [recipientId],
+        )
+        .then((result) =>
+          result.rows[0] ? toBalance(result.rows[0]) : undefined,
+        );
+
+      if (!recipientBalance) {
+        await client
+          .query<UserBalance>(
+            "INSERT INTO balances (user_id, tokens_purchased, tokens_received) VALUES ($1, $2, $3) RETURNING *",
+            [recipientId, 0, tokens],
+          )
+          .then((result) => toBalance(result.rows[0]));
+      } else {
+        await client
+          .query<UserBalance>(
+            "UPDATE balances set tokens_received = tokens_received + $2 WHERE user_id = $1 RETURNING *",
+            [recipientId, tokens],
+          )
+          .then((result) => toBalance(result.rows[0]));
+      }
+
+      const tip = await client
+        .query<Tip>(
+          "INSERT INTO tip_history (idempotency_key, sender_id, recipient_id, tokens_sent) VALUES ($1, $2, $3, $4) RETURNING *",
+          [idempotencyKey, senderId, recipientId, tokens],
+        )
+        .then((result) => toTip(result.rows[0]));
+
+      return res.status(200).json({
+        tip: {
+          id: tip.id,
+          senderId: tip.senderId,
+          recipientId: tip.recipientId,
+          tokensSent: tip.tokensSent,
+          createdAt: tip.createdAt,
+        },
       });
-
-    if (!senderBalance || senderBalance.tokensPurchased < tokens) {
-      throw new InsufficientFundsError();
-    }
-
-    await db
-      .query<UserBalance>(
-        "UPDATE balances set tokens_purchased = tokens_purchased - $2 WHERE user_id = $1 RETURNING *",
-        [senderId, tokens],
-      )
-      .then((result) => toBalance(result.rows[0]));
-
-    const recipientBalance = await db
-      .query<UserBalance>(
-        "SELECT * FROM balances WHERE user_id = $1 FOR UPDATE NOWAIT",
-        [recipientId],
-      )
-      .then((result) =>
-        result.rows[0] ? toBalance(result.rows[0]) : undefined,
-      );
-
-    if (!recipientBalance) {
-      await db
-        .query<UserBalance>(
-          "INSERT INTO balances (user_id, tokens_purchased, tokens_received) VALUES ($1, $2, $3) RETURNING *",
-          [recipientId, 0, tokens],
-        )
-        .then((result) => toBalance(result.rows[0]));
-    } else {
-      await db
-        .query<UserBalance>(
-          "UPDATE balances set tokens_received = tokens_received + $2 WHERE user_id = $1 RETURNING *",
-          [recipientId, tokens],
-        )
-        .then((result) => toBalance(result.rows[0]));
-    }
-
-    const tip = await db
-      .query<Tip>(
-        "INSERT INTO tip_history (idempotency_key, sender_id, recipient_id, tokens_sent) VALUES ($1, $2, $3, $4) RETURNING *",
-        [idempotencyKey, senderId, recipientId, tokens],
-      )
-      .then((result) => toTip(result.rows[0]));
-
-    await db.query("COMMIT");
-
-    return res.status(200).json({
-      tip: {
-        id: tip.id,
-        senderId: tip.senderId,
-        recipientId: tip.recipientId,
-        tokensSent: tip.tokensSent,
-        createdAt: tip.createdAt,
-      },
-    });
-  } catch (e) {
-    await db.query("ROLLBACK");
-    throw e;
-  }
-});
+    }),
+);
 
 export default routes;
