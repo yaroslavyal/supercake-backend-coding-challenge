@@ -11,7 +11,7 @@ async function expectNotFound(
   expect(response.body).toEqual({
     error: "NotFoundError",
     resource,
-    message: "User not found",
+    message: `${resource} not found`,
   });
 }
 
