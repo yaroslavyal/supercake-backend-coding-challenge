@@ -1,4 +1,4 @@
-import { Purchase, Tip, UserBalance } from "../types";
+import { Payout, Purchase, Tip, UserBalance } from "../types";
 
 export function toBalance(row: any): UserBalance {
   return {
@@ -27,5 +27,16 @@ export function toTip(row: any): Tip {
     idempotencyKey: row.idempotency_key,
     recipientId: row.recipient_id,
     senderId: row.sender_id,
+  };
+}
+
+export function toPayout(row: any): Payout {
+  return {
+    amountReceived: row.amount_received,
+    tokensExchanged: row.tokens_exchanged,
+    createdAt: row.created_at,
+    id: row.id,
+    idempotencyKey: row.idempotency_key,
+    userId: row.user_id,
   };
 }

@@ -1,8 +1,8 @@
 import HttpError from "./HttpError";
 
 class InsufficientFundsError extends HttpError {
-  statusCode = 400;
-  name = "InsufficientFunds";
+  statusCode = 409;
+  name = "InsufficientFundsError";
   message = "Insufficient funds";
 }
 

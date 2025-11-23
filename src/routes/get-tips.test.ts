@@ -32,7 +32,7 @@ describe("GET /tips", () => {
     });
   });
 
-  it.only("accepts recipientId as query param to filter tips by recipient", async () => {
+  it("accepts recipientId as query param to filter tips by recipient", async () => {
     const recipient = await testData.user();
 
     const tips = [

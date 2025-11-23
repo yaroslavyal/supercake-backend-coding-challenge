@@ -26,3 +26,12 @@ export type Tip = {
   tokensSent: number;
   createdAt: Date;
 };
+
+export type Payout = {
+  amountReceived: number;
+  tokensExchanged: number;
+  createdAt: string;
+  id: string;
+  idempotencyKey: string;
+  userId: string;
+};
