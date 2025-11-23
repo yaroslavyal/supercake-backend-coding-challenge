@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
-import { User, UserBalance } from "../types";
+import { Tip, User, UserBalance } from "../types";
 import db from "../lib/db";
-import { toBalance } from "../lib/typeMapper";
+import { toBalance, toTip } from "../lib/typeMapper";
 
 const testData = {
   async user(overrides: Partial<User> = {}) {
@@ -38,6 +38,26 @@ const testData = {
       .then((result) => toBalance(result.rows[0]));
 
     return balanceRec;
+  },
+  async tip(overrides: Partial<Tip> = {}) {
+    overrides.senderId = overrides.senderId ?? (await testData.user()).id;
+    overrides.recipientId = overrides.recipientId ?? (await testData.user()).id;
+    overrides.tokensSent = overrides.tokensSent ?? 1;
+    overrides.idempotencyKey = overrides.idempotencyKey ?? randomUUID();
+
+    const tip = await db
+      .query(
+        "INSERT INTO tip_history (idempotency_key, sender_id, recipient_id, tokens_sent) VALUES ($1, $2, $3, $4) RETURNING *",
+        [
+          overrides.idempotencyKey,
+          overrides.senderId,
+          overrides.recipientId,
+          overrides.tokensSent,
+        ],
+      )
+      .then((result) => toTip(result.rows[0]));
+
+    return tip;
   },
 };
 
