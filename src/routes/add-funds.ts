@@ -15,6 +15,30 @@ const reqSchema = z.object({
   }),
 });
 
+/**
+ * @openapi
+ * /users/@me/funds:
+ *   post:
+ *    requestBody:
+ *      required: true
+ *      content:
+ *        application/json:
+ *          schema:
+ *            type: object
+ *            properties:
+ *              amount:
+ *                type: number
+ *                description: Amount of tokens to purchase.
+ *              idempotencyKey:
+ *                type: string
+ *                description: Idempotency key to ensure idempotency of the request. Must be unique for each purchase
+ *    tags:
+ *      - Balance
+ *    summary: Purchase tokens
+ *    responses:
+ *      200:
+ *        description: Successful response
+ */
 routes.post(
   "/users/@me/funds",
   authenticate({ authenticationRequired: true }),

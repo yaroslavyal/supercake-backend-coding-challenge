@@ -1,0 +1,209 @@
+{
+  "info": {
+    "title": "Supercake API",
+    "version": "1.0.0"
+  },
+  "swagger": "2.0",
+  "paths": {
+    "/users/:userId": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get user by userId",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "userId",
+          "required": true,
+          "type": "string"
+        }
+      ]
+    },
+    "/users/@me/funds": {
+      "post": {
+        "tags": [
+          "Balance"
+        ],
+        "summary": "Purchase tokens",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "description": "Amount of tokens to purchase."
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "description": "Idempotency key to ensure idempotency of the request. Must be unique for each purchase"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/@me/payouts": {
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "tokens": {
+                  "type": "number",
+                  "description": "Amount of tokens to payout."
+                },
+                "idempotencyKey": {
+                  "type": "string",
+                  "description": "Idempotency key to ensure idempotency of the request. Must be unique for each purchase"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Balance"
+        ],
+        "summary": "Payout tokens",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "number",
+                    "description": "Amount of tokens to payout."
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "description": "Idempotency key to ensure idempotency of the request. Must be unique for each purchase"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/:userId/tips": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "userId",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "tokens": {
+                  "type": "number",
+                  "description": "Amount of tokens to payout."
+                },
+                "idempotencyKey": {
+                  "type": "string",
+                  "description": "Idempotency key to ensure idempotency of the request. Must be unique for each purchase"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Balance"
+        ],
+        "summary": "Send tips",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "number",
+                    "description": "Amount of tokens to payout."
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "description": "Idempotency key to ensure idempotency of the request. Must be unique for each purchase"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tips": {
+      "parameters": [
+        {
+          "in": "query",
+          "name": "senderId",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "in": "query",
+          "name": "recipientId",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Tips"
+        ],
+        "summary": "Send tips",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {},
+  "responses": {},
+  "parameters": {},
+  "securityDefinitions": {},
+  "tags": []
+}

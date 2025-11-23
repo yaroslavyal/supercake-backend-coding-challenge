@@ -13,6 +13,7 @@
     "format:check": "prettier . --check",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
+    "openapi": "swagger-jsdoc -d swagger.json src/**/*.ts",
     "checks": "npm run lint && npm run typecheck && npm run format:check"
   },
   "keywords": [],
@@ -37,6 +38,7 @@
     "@types/node": "^22.10.1",
     "@types/pg": "^8.15.6",
     "@types/supertest": "^6.0.2",
+    "@types/swagger-jsdoc": "^6.0.4",
     "@typescript-eslint/eslint-plugin": "^8.16.0",
     "@typescript-eslint/parser": "^8.16.0",
     "eslint": "^9.15.0",
@@ -44,6 +46,7 @@
     "mocha": "^11.0.1",
     "prettier": "3.4.1",
     "supertest": "^7.0.0",
+    "swagger-jsdoc": "^6.2.8",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

@@ -21,6 +21,35 @@ const reqSchema = z.object({
   }),
 });
 
+/**
+ * @openapi
+ * /users/:userId/tips:
+ *   parameters:
+ *    - in: path
+ *      name: userId
+ *      type: string
+ *      required: true
+ *   post:
+ *     requestBody:
+ *      required: true
+ *      content:
+ *        application/json:
+ *          schema:
+ *            type: object
+ *            properties:
+ *              tokens:
+ *                type: number
+ *                description: Amount of tokens to payout.
+ *              idempotencyKey:
+ *                type: string
+ *                description: Idempotency key to ensure idempotency of the request. Must be unique for each purchase
+ *     tags:
+ *       - Balance
+ *     summary: Send tips
+ *     responses:
+ *       200:
+ *         description: Successful response
+ */
 routes.post(
   "/users/:userId/tips",
   authenticate(),

@@ -18,6 +18,30 @@ const reqSchema = z.object({
   }),
 });
 
+/**
+ * @openapi
+ * /users/@me/payouts:
+ *   post:
+ *     requestBody:
+ *      required: true
+ *      content:
+ *        application/json:
+ *          schema:
+ *            type: object
+ *            properties:
+ *              tokens:
+ *                type: number
+ *                description: Amount of tokens to payout.
+ *              idempotencyKey:
+ *                type: string
+ *                description: Idempotency key to ensure idempotency of the request. Must be unique for each purchase
+ *     tags:
+ *       - Balance
+ *     summary: Payout tokens
+ *     responses:
+ *       200:
+ *         description: Successful response
+ */
 routes.post(
   "/users/@me/payouts",
   authenticate(),

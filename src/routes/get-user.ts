@@ -15,6 +15,22 @@ const reqSchema = z.object({
   }),
 });
 
+/**
+ * @openapi
+ * /users/:userId:
+ *   parameters:
+ *    - in: path
+ *      name: userId
+ *      type: string
+ *      required: true
+ *   get:
+ *     tags:
+ *       - Users
+ *     summary: Get user by userId
+ *     responses:
+ *       200:
+ *         description: Successful response
+ */
 routes.get(
   "/users/:userId",
   authenticate({ authenticationRequired: false }),

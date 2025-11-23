@@ -15,6 +15,26 @@ const reqSchema = z.object({
   }),
 });
 
+/**
+ * @openapi
+ * /tips:
+ *   parameters:
+ *    - in: query
+ *      name: senderId
+ *      type: string
+ *      required: false
+ *    - in: query
+ *      type: string
+ *      name: recipientId
+ *      required: false
+ *   get:
+ *     tags:
+ *       - Tips
+ *     summary: Send tips
+ *     responses:
+ *       200:
+ *         description: Successful response
+ */
 routes.post(
   "/tips",
   authenticate({ authenticationRequired: false }),
