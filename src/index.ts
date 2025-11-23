@@ -5,7 +5,6 @@ import routes from "./routes";
 import errorHandler from "./errors/errorHandler";
 import { Server } from "http";
 import morgan from "morgan";
-import db from "./lib/db";
 
 const PORT = env.PORT;
 
@@ -20,8 +19,6 @@ export async function startServer() {
   app.use(routes());
 
   app.use(errorHandler());
-
-  await db.connect();
 
   return new Promise<Server>((resolve) => {
     const server = app.listen(PORT, () => {
