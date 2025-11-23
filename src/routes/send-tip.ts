@@ -4,14 +4,27 @@ import { Tip, User, UserBalance } from "../types";
 import { toBalance, toTip } from "../lib/typeMapper";
 import NotFoundError from "../errors/NotFoundError";
 import InsufficientFundsError from "../errors/InsufficientFundsError";
-import ValidationError from "../errors/ValidationError";
 import { transactional } from "../lib/transactional";
+import { z } from "zod";
+import { validateReq } from "../lib/validateReq";
+import ValidationError from "../errors/ValidationError";
 
 const routes = express();
+
+const reqSchema = z.object({
+  body: z.object({
+    tokens: z.number().positive(),
+    idempotencyKey: z.string().min(1),
+  }),
+  params: z.object({
+    userId: z.uuid(),
+  }),
+});
 
 routes.post(
   "/users/:userId/tips",
   authenticate(),
+  validateReq(reqSchema),
   async (req, res) =>
     await transactional(async (client) => {
       const tokens: number = req.body.tokens;

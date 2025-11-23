@@ -3,12 +3,22 @@ import authenticate from "../lib/authenticate";
 import { Purchase, UserBalance } from "../types";
 import { toBalance } from "../lib/typeMapper";
 import { transactional } from "../lib/transactional";
+import { z } from "zod";
+import { validateReq } from "../lib/validateReq";
 
 const routes = express();
+
+const reqSchema = z.object({
+  body: z.object({
+    amount: z.number().positive(),
+    idempotencyKey: z.string().min(1),
+  }),
+});
 
 routes.post(
   "/users/@me/funds",
   authenticate({ authenticationRequired: true }),
+  validateReq(reqSchema),
   async (req, res) =>
     await transactional(async (client) => {
       const amount: number = req.body.amount;

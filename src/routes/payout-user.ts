@@ -6,17 +6,28 @@ import InsufficientFundsError from "../errors/InsufficientFundsError";
 import { transactional } from "../lib/transactional";
 import { DatabaseError } from "pg";
 import { ResourceLockedError } from "../errors/ResourceLockedError";
+import { z } from "zod";
+import { validateReq } from "../lib/validateReq";
 
 const routes = express();
+
+const reqSchema = z.object({
+  body: z.object({
+    tokens: z.number().positive(),
+    idempotencyKey: z.string().min(1),
+  }),
+});
 
 routes.post(
   "/users/@me/payouts",
   authenticate(),
+  validateReq(reqSchema),
   async (req, res) =>
     await transactional(async (client) => {
       const tokens: number = +req.body.tokens;
       const amountReceived = tokens; // assuming, tokens exchange rate is 1:1
       const idempotencyKey: string = req.body.idempotencyKey;
+
       const balance = await client
         .query<UserBalance>(
           "SELECT * FROM balances WHERE user_id = $1 FOR UPDATE NOWAIT",

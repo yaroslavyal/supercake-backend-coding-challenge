@@ -4,12 +4,21 @@ import { User, UserBalance } from "../types";
 import NotFoundError from "../errors/NotFoundError";
 import authenticate from "../lib/authenticate";
 import { toBalance } from "../lib/typeMapper";
+import { z } from "zod";
+import { validateReq } from "../lib/validateReq";
 
 const routes = express();
+
+const reqSchema = z.object({
+  params: z.object({
+    userId: z.uuid().or(z.literal("@me")),
+  }),
+});
 
 routes.get(
   "/users/:userId",
   authenticate({ authenticationRequired: false }),
+  validateReq(reqSchema),
   async (req, res) => {
     const user =
       req.params.userId === "@me"

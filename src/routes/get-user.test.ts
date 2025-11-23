@@ -8,7 +8,10 @@ describe("GET /users/:userId", () => {
   httpTest.setup();
 
   it("responds with 404 NotFoundError if user does not exist", async () => {
-    await expectNotFound("User", request.get("/users/non-existent-user-id"));
+    await expectNotFound(
+      "User",
+      request.get("/users/78a27ba7-417e-4b76-83f8-1f709879b097"),
+    );
   });
 
   it("responds with 200 { user }", async () => {

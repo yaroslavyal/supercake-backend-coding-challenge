@@ -3,12 +3,22 @@ import authenticate from "../lib/authenticate";
 import db from "../lib/db";
 import { Tip } from "../types";
 import { toTip } from "../lib/typeMapper";
+import { z } from "zod";
+import { validateReq } from "../lib/validateReq";
 
 const routes = express();
+
+const reqSchema = z.object({
+  query: z.object({
+    senderId: z.uuid().optional(),
+    recipientId: z.uuid().optional(),
+  }),
+});
 
 routes.post(
   "/tips",
   authenticate({ authenticationRequired: false }),
+  validateReq(reqSchema),
   async (req, res) => {
     const { senderId, recipientId } = req.query;
     const whereConditions = [];

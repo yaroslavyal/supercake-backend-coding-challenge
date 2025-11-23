@@ -21,11 +21,34 @@ describe("POST /users/:userId/tips", () => {
       "Recipient",
       request
         .post("/users/d6f7db42-f164-4e2f-8365-419869ef2e14/tips")
-        .set("Authorization", user.id),
+        .set("Authorization", user.id)
+        .send({ tokens: 10, idempotencyKey: "test-idempotency-key" }),
     );
   });
 
-  it("responds with 400 if the payload is invalid");
+  it("responds with 400 if the payload is invalid", async () => {
+    const user = await testData.user();
+    const response = await request
+      .post("/users/d6f7db42-f164-4e2f-8365-419869ef2e1/tips")
+      .set("Authorization", user.id)
+      .send({ tokens: -10, idempotencyKey: "" });
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: "ValidationError",
+      message: "Request input is invalid",
+      issues: [
+        {
+          path: ["body", "tokens"],
+          message: "Too small: expected number to be >0",
+        },
+        {
+          path: ["body", "idempotencyKey"],
+          message: "Too small: expected string to have >=1 characters",
+        },
+        { path: ["params", "userId"], message: "Invalid UUID" },
+      ],
+    });
+  });
 
   it("responds with 200 { tip }", async () => {
     const sender = await testData.user();
